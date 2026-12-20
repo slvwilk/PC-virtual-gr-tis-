@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Virtual 11</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+color:white;
+background:linear-gradient(135deg,#061b55,#0879a8,#422b83);
+}
+
+.desktop{
+height:100vh;
+padding:20px;
+display:grid;
+grid-template-columns:85px 85px;
+grid-auto-rows:100px;
+gap:12px;
+}
+
+.icon{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:8px;
+cursor:pointer;
+border-radius:10px;
+font-size:12px;
+text-align:center;
+}
+
+.icon:hover{
+background:#ffffff30;
+}
+
+.icon span{
+font-size:38px;
+}
+
+.taskbar{
+position:fixed;
+bottom:0;
+height:60px;
+width:100%;
+background:#101827dd;
+backdrop-filter:blur(20px);
+display:flex;
+align-items:center;
+justify-content:center;
+gap:15px;
+}
+
+.taskbar button{
+font-size:23px;
+background:transparent;
+padding:8px 12px;
+}
+
+.taskbar button:hover{
+background:#ffffff30;
+}
+
+.clock{
+position:absolute;
+right:15px;
+font-size:12px;
+text-align:center;
+}
+
+.start{
+display:none;
+position:absolute;
+bottom:70px;
+left:50%;
+transform:translateX(-50%);
+width:90%;
+max-width:370px;
+padding:25px;
+border-radius:20px;
+background:#172033ee;
+backdrop-filter:blur(20px);
+}
+
+.start h2{
+margin-bottom:20px;
+}
+
+.start-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.start-app{
+text-align:center;
+padding:12px 4px;
+cursor:pointer;
+border-radius:10px;
+}
+
+.start-app:hover{
+background:#ffffff30;
+}
+
+.start-app span{
+display:block;
+font-size:30px;
+margin-bottom:5px;
+}
+
+.window{
+display:none;
+position:absolute;
+top:12%;
+left:5%;
+width:90%;
+height:70%;
+background:#f1f5f9;
+color:#111827;
+border-radius:15px;
+overflow:auto;
+box-shadow:0 15px 50px #0008;
+}
+
+.window-header{
+height:48px;
+background:#2563eb;
+color:white;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:10px 15px;
+}
+
+.window-header button{
+background:#dc2626;
+}
+
+.content{
+padding:20px;
+}
+
+button{
+border:none;
+border-radius:8px;
+padding:10px 15px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+input,textarea{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:8px;
+color:#111;
+}
+
+textarea{
+height:220px;
+resize:none;
+}
+
+.file{
+padding:12px;
+background:#dbeafe;
+border-radius:8px;
+margin:8px 0;
+}
+
+@media(max-width:400px){
+.window{
+left:3%;
+width:94%;
+}
+.clock{
+font-size:10px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="desktop">
+
+<div class="icon" onclick="openApp('Este Computador','🖥️ Seu computador virtual está funcionando!')">
+<span>🖥️</span>Este PC
+</div>
+
+<div class="icon" onclick="openApp('Arquivos',filesHTML)">
+<span>📁</span>Arquivos
+</div>
+
+<div class="icon" onclick="openApp('Internet',browserHTML)">
+<span>🌐</span>Internet
+</div>
+
+<div class="icon" onclick="openApp('Bloco de Notas',notesHTML)">
+<span>📝</span>Notas
+</div>
+
+<div class="icon" onclick="openApp('Calculadora',calcHTML)">
+<span>🧮</span>Calculadora
+</div>
+
+<div class="icon" onclick="openApp('Configurações','<h2>⚙️ Configurações</h2><p>Windows Virtual 11</p><p>Versão 1.0</p>')">
+<span>⚙️</span>Configurações
+</div>
+
+</div>
+
+<div class="start" id="start">
+<h2>Iniciar</h2>
+<input placeholder="Pesquisar aplicativos...">
+<div class="start-grid">
+<div class="start-app" onclick="openApp('Este PC','Computador virtual ligado.')">
+<span>🖥️</span>Este PC
+</div>
+<div class="start-app" onclick="openApp('Internet',browserHTML)">
+<span>🌐</span>Internet
+</div>
+<div class="start-app" onclick="openApp('Notas',notesHTML)">
+<span>📝</span>Notas
+</div>
+<div class="start-app" onclick="openApp('Calculadora',calcHTML)">
+<span>🧮</span>Calculadora
+</div>
+<div class="start-app" onclick="openApp('Arquivos',filesHTML)">
+<span>📁</span>Arquivos
+</div>
+<div class="start-app" onclick="openApp('Configurações','Sistema Windows Virtual 11')">
+<span>⚙️</span>Configurações
+</div>
+</div>
+</div>
+
+<div class="window" id="window">
+<div class="window-header">
+<strong id="title">Aplicativo</strong>
+<button onclick="closeApp()">✖</button>
+</div>
+<div class="content" id="content"></div>
+</div>
+
+<div class="taskbar">
+<button onclick="toggleStart()">⊞</button>
+<button onclick="openApp('Internet',browserHTML)">🌐</button>
+<button onclick="openApp('Arquivos',filesHTML)">📁</button>
+<div class="clock" id="clock"></div>
+</div>
+
+<script>
+let filesHTML=`
+<h2>📁 Explorador de Arquivos</h2>
+<div class="file">📂 Documentos</div>
+<div class="file">📂 Imagens</div>
+<div class="file">📂 Downloads</div>
+<div class="file">📂 Música</div>
+`;
+
+let notesHTML=`
+<h2>📝 Bloco de Notas</h2>
+<textarea id="notes" placeholder="Digite suas anotações..."></textarea>
+<button onclick="saveNotes()">Salvar</button>
+`;
+
+let browserHTML=`
+<h2>🌐 Navegador</h2>
+<input id="address" placeholder="Digite o endereço do site">
+<button onclick="navigate()">Abrir site</button>
+<p id="browserResult"></p>
+`;
+
+let calcHTML=`
+<h2>🧮 Calculadora</h2>
+<input id="number1" type="number" placeholder="Primeiro número">
+<input id="number2" type="number" placeholder="Segundo número">
+<button onclick="calculate('+')">+</button>
+<button onclick="calculate('-')">-</button>
+<button onclick="calculate('*')">×</button>
+<button onclick="calculate('/')">÷</button>
+<h3 id="result">Resultado: 0</h3>
+`;
+
+function openApp(title,html){
+document.getElementById("title").innerText=title;
+document.getElementById("content").innerHTML=html;
+document.getElementById("window").style.display="block";
+document.getElementById("start").style.display="none";
+}
+
+function closeApp(){
+document.getElementById("window").style.display="none";
+}
+
+function toggleStart(){
+let menu=document.getElementById("start");
+menu.style.display=menu.style.display==="block"?"none":"block";
+}
+
+function calculate(op){
+let a=Number(document.getElementById("number1").value);
+let b=Number(document.getElementById("number2").value);
+let r=0;
+
+if(op==="+")r=a+b;
+if(op==="-")r=a-b;
+if(op==="*")r=a*b;
+if(op==="/")r=b===0?"Erro: divisão por zero":a/b;
+
+document.getElementById("result").innerText="Resultado: "+r;
+}
+
+function saveNotes(){
+let value=document.getElementById("notes").value;
+try{
+localStorage.setItem("virtualNotes",value);
+alert("Anotação salva!");
+}catch(e){
+alert("Não foi possível salvar.");
+}
+}
+
+function navigate(){
+let address=document.getElementById("address").value.trim();
+if(!address)return;
+if(!/^https?:\/\//i.test(address)){
+address="https://"+address;
+}
+let link=document.createElement("a");
+link.href=address;
+link.target="_blank";
+link.rel="noopener";
+link.innerText="Abrir "+address;
+let result=document.getElementById("browserResult");
+result.replaceChildren(link);
+}
+
+function updateClock(){
+let now=new Date();
+document.getElementById("clock").innerHTML=
+now.toLocaleTimeString("pt-BR")+"<br>"+
+now.toLocaleDateString("pt-BR");
+}
+
+setInterval(updateClock,1000);
+updateClock();
+</script>
+
+</body>
+</html>
